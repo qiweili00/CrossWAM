@@ -1,0 +1,97 @@
+# CrossWAM RoboTwin evaluation: required changes to upstream RoboTwin 2.0
+#
+# Base: https://github.com/RoboTwin-Platform/RoboTwin  commit bf44be51cf5717a5595ce59447f2cf5263d2aa95
+#       (2026-02-20). The CrossWAM evaluations used this commit plus the changes below.
+#       Do NOT use current main: it moved task_config/ to env_cfg/task_config/ and changed task
+#       files / instruction generation / model enumeration, so seeds no longer give the same episodes.
+# Assets: HuggingFace dataset TianxingChen/RoboTwin2.0. The hunks below are written against the
+#       current main embodiments.zip (HF commit 3dc3b798668f, 2026-09-22). objects.zip and
+#       background_texture.zip are unchanged between that and the evaluated revision.
+# cuRobo: the evals used NVlabs/curobo d64c4b005459db10c5dd867d8b30a87d5bda9bdb (unmodified).
+#
+# No Python code change is needed: the CrossWAM client only uses stock RoboTwin APIs.
+# Every hunk below is a config/asset change that alters the simulated scene:
+#   1. ARX-X5/config.yml        robot_pose y -0.35 -> -0.42 (local edit; ARX arms 7 cm further back)
+#   2. ARX-X5, franka-panda curobo_tmp.yml  max_acceleration/max_jerk 3/100 -> 15/500
+#      (upstream assets used 15/500 until HF commit 3dc3b798 on 2026-09-22; changes the expert
+#       seed filter and how EE actions are executed)
+#   3. aloha-agilex-mast-back = stock aloha-agilex with its camera mast (camera_to_box1) moved
+#      0.1 m back, so the robot's own mast/camera mesh does not cover the head image at the
+#      lowered (pulled-back) and raised camera heights the eval sweeps. The Aloha task configs
+#      (demo_{clean,randomized}_aloha) use it at every height, including the default z = 1.35.
+#   4. register aloha-agilex-mast-back in task_config/_embodiment_config.yml
+#
+# Apply (from the RoboTwin root, after script/_install.sh and script/_download_assets.sh):
+#   cp -r assets/embodiments/aloha-agilex assets/embodiments/aloha-agilex-mast-back
+#   patch -p1 < robotwin.patch          # (git apply can fail inside the RoboTwin git checkout
+#                                       #  because embodiments.zip ships a .gitattributes)
+#   python script/update_embodiment_config_path.py   # regenerate curobo*.yml from *_tmp.yml
+#   cp <CrossWAM>/experiments/robotwin/robotwin_setup/task_config/*.yml task_config/
+#
+diff --git a/assets/embodiments/ARX-X5/config.yml b/assets/embodiments/ARX-X5/config.yml
+index 7f56914..1454a78 100644
+--- a/assets/embodiments/ARX-X5/config.yml
++++ b/assets/embodiments/ARX-X5/config.yml
+@@ -19,7 +19,7 @@ homestate: [[0,0,0,0,0,0],[0,0,0,0,0,0]]
+ delta_matrix: [[1,0,0],[0,1,0],[0,0,1]]
+ # global_trans_matrix: [[0,0,1],[0,1,0],[-1,0,0]] # for mplib
+ global_trans_matrix: [[1,0,0],[0,-1,0],[0,0,-1]] # for curobo
+-robot_pose: [[0, -0.35, 0.784, 0.707, 0, 0, 0.707]]  # modify
++robot_pose: [[0, -0.42, 0.784, 0.707, 0, 0, 0.707]]  # modify
+ # planner: "mplib_RRT"
+ planner: "curobo"
+ dual_arm: False
+diff --git a/assets/embodiments/ARX-X5/curobo_tmp.yml b/assets/embodiments/ARX-X5/curobo_tmp.yml
+index 76758e1..9136681 100644
+--- a/assets/embodiments/ARX-X5/curobo_tmp.yml
++++ b/assets/embodiments/ARX-X5/curobo_tmp.yml
+@@ -64,7 +64,7 @@ robot_cfg:
+       retract_config: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+       null_space_weight: [1,1,1,1,1,1,1]
+       cspace_distance_weight: [1,1,1,1,1,1,1]
+-      max_acceleration: 3.0
+-      max_jerk: 100.0
++      max_acceleration: 15.0
++      max_jerk: 500.0
+ planner:
+   frame_bias: [0., 0., 0.]
+\ No newline at end of file
+diff --git a/assets/embodiments/aloha-agilex-mast-back/urdf/arx5_description_isaac.urdf b/assets/embodiments/aloha-agilex-mast-back/urdf/arx5_description_isaac.urdf
+index 54bfdb6..e9e5aab 100644
+--- a/assets/embodiments/aloha-agilex-mast-back/urdf/arx5_description_isaac.urdf
++++ b/assets/embodiments/aloha-agilex-mast-back/urdf/arx5_description_isaac.urdf
+@@ -426,7 +426,7 @@
+   </link>
+ 
+     <joint name="camera_to_box1" type="fixed">
+-        <origin xyz="0.18 0 0.626" rpy="0 0 0" />
++        <origin xyz="0.08 0 0.626" rpy="0 0 0" />
+         <parent link="box1_Link" />
+         <child link="camera_base_link" />
+         <axis xyz="0 0 0" />
+diff --git a/assets/embodiments/franka-panda/curobo_tmp.yml b/assets/embodiments/franka-panda/curobo_tmp.yml
+index 877ccd0..30665b5 100644
+--- a/assets/embodiments/franka-panda/curobo_tmp.yml
++++ b/assets/embodiments/franka-panda/curobo_tmp.yml
+@@ -111,7 +111,7 @@ robot_cfg:
+       retract_config: [0.2200, -1.4012, -0.0406, -1.4901,  0.3050,  0.4521,  0.2099, 0.04, 0.04]
+       null_space_weight: [1,1,1,1,1,1,1,1,1]
+       cspace_distance_weight: [1,1,1,1,1,1,1,1,1]
+-      max_acceleration: 3.0
+-      max_jerk: 100.0
++      max_acceleration: 15.0
++      max_jerk: 500.0
+ planner:
+   frame_bias: [0., 0., 0.]
+\ No newline at end of file
+diff --git a/task_config/_embodiment_config.yml b/task_config/_embodiment_config.yml
+index 672c88e..45342c6 100644
+--- a/task_config/_embodiment_config.yml
++++ b/task_config/_embodiment_config.yml
+@@ -12,3 +12,6 @@ ARX-X5:
+ 
+ ur5-wsg:
+   file_path: "./assets/embodiments/ur5-wsg"
++
++aloha-agilex-mast-back:
++  file_path: "./assets/embodiments/aloha-agilex-mast-back/"

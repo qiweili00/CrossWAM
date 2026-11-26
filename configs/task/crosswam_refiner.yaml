@@ -1,0 +1,17 @@
+# @package _global_
+# CrossWAM two-frame refiner on RoboTwin 2.0 (Aloha-AgileX).
+# Paper run: 14 nodes x 16 GPUs, 2 samples per GPU (global batch 448); the released checkpoint is
+# step 22500.
+defaults:
+  - override /data: robotwin_refiner
+  - override /model: refiner
+  - _self_
+
+batch_size: 2
+num_workers: 4
+learning_rate: 1.0e-4
+num_epochs: 2
+log_every: 30
+save_every: 2500
+eval_every: 0  # no periodic evaluation
+weight_decay: 1.0e-2

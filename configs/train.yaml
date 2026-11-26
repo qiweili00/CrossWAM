@@ -1,0 +1,57 @@
+# @package _global_
+# Base training config. Select a task, e.g.
+#   python scripts/train.py task=crosswam_wam       # world-action model
+#   python scripts/train.py task=crosswam_refiner   # two-frame refiner
+defaults:
+  - _self_
+  - data: null
+  - model: null
+  - task: null
+
+# Local data and weights; override on the command line, e.g. paths.dataset=/data/robotwin2.0_crosswam
+paths:
+  dataset: ./data/robotwin2.0_crosswam     # LeRobot v2.1 dataset (README: Data)
+  text_embeds: ./data/text_embeds_cache    # cached T5 prompt embeddings (scripts/precompute_text_embeds.py)
+  action_dit_backbone: ./checkpoints/ActionDiT_linear_interp_Wan22_alphascale_1024hdim.pt
+
+output_dir: ./runs/train/${now:%Y-%m-%d}_${now:%H-%M-%S}
+
+# dataloading
+batch_size: 2
+num_workers: 4
+
+# schedule
+lr_scheduler_type: cosine
+learning_rate: 1.0e-4
+num_epochs: 1
+max_steps: null
+log_every: 10
+save_every: 100
+eval_every: 50
+eval_num_inference_steps: 10
+
+# optimization
+gradient_accumulation_steps: 1
+# Freeze the video expert for the first N optimizer steps (0 = train jointly from step 0).
+video_expert_freeze_steps: 0
+mixed_precision: bf16  # no | fp16 | bf16
+seed: 42
+max_grad_norm: 1.0
+weight_decay: 0.0
+# Weight file (.pt) to initialize from, or a run's checkpoints/state/<step> directory to resume.
+resume: null
+
+wandb:
+  enabled: false
+  workspace: null
+  project: crosswam
+  name: train
+  group: null
+  mode: online
+
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: .
+  output_subdir: null

@@ -1,0 +1,13 @@
+# @package _global_
+# Config composed by the inference servers (experiments/robotwin/policy/*) with task=crosswam_wam
+# or task=crosswam_refiner: the training config of the task, with the text encoder loaded and no
+# pretrained-weight loading (the checkpoint provides all model weights).
+defaults:
+  - train
+  - override /task: crosswam_wam
+  - _self_
+
+model:
+  load_text_encoder: true
+  skip_dit_load_from_pretrain: true
+  action_dit_pretrained_path: null

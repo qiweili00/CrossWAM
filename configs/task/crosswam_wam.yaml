@@ -1,0 +1,18 @@
+# @package _global_
+# CrossWAM world-action model on RoboTwin 2.0 (Aloha-AgileX, clean + randomized scenes).
+# Paper run: 8 nodes x 16 GPUs, 4 samples per GPU (global batch 512), 2 epochs (23622 steps).
+defaults:
+  - override /data: robotwin_wam
+  - override /model: wam
+  - _self_
+
+batch_size: 4
+num_workers: 8
+learning_rate: 1.0e-4
+num_epochs: 2
+log_every: 30
+save_every: 2500
+eval_every: 500
+weight_decay: 1.0e-2
+# Initialized from a WAM pretrained on cross-embodiment robot data (README: Checkpoints).
+resume: ./checkpoints/crosswam/wam_pretrain.pt

@@ -32,7 +32,7 @@ class RoboTwinRelativePositionLIDMTransform:
     RIGHT_QUAT_SLICE = slice(11, 15)
 
     def __init__(self, action_keys: List[str], state_keys: List[str],
-                 xy_correction_camera_json: str,
+                 correction_camera_json: str,
                  max_tcp_z: float = 1.2,
                  high_rate: float = 1.0):
         """
@@ -40,7 +40,7 @@ class RoboTwinRelativePositionLIDMTransform:
             action_keys: keys in batch["action"] to transform, e.g. ["action_eepose"]
             state_keys: corresponding keys in batch["state"] for the base pose,
                         e.g. ["observation.state_eepose"]
-            xy_correction_camera_json: head-camera json (intrinsic_cv, cam2world_gl) used to
+            correction_camera_json: head-camera json (intrinsic_cv, cam2world_gl) used to
                         project the TCP motion onto the image plane.
             max_tcp_z: maximum acceptable TCP z-height. Frames where either source or
                         target TCP z exceeds this are marked invalid (delta set to 0).
@@ -59,7 +59,7 @@ class RoboTwinRelativePositionLIDMTransform:
         finger_base_x = 0.08457
         tcp_x = finger_base_x + (1 - self.high_rate) * finger_tip_length
         self.TCP_OFFSET = (tcp_x, 0.0, 0.0)
-        self.K, self.R_cam, self.t_cam = self._load_camera(xy_correction_camera_json)
+        self.K, self.R_cam, self.t_cam = self._load_camera(correction_camera_json)
 
     def forward(self, batch: Dict) -> Dict:
         """absolute → relative (training time)."""

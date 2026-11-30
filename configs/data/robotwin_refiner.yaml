@@ -35,7 +35,7 @@ train:
       - _target_: crosswam.datasets.lerobot.transforms.robotwin_relative_action_lidm.RoboTwinRelativePositionLIDMTransform
         action_keys: [observation.state_eepose]
         state_keys: [observation.state_eepose]
-        xy_correction_camera_json: configs/camera_params_aloha.json
+        correction_camera_json: configs/camera_params_aloha.json
         max_tcp_z: 1.2
         high_rate: 0
     use_stepwise_action_norm: false

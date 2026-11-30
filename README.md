@@ -1,6 +1,11 @@
 # CrossWAM: Imagine, Execute, Refine for Zero-Shot Cross-Embodiment Manipulation
 
-[Paper](TODO) | [Project page](TODO) | [Checkpoints](TODO) | [Dataset](TODO)
+<p align="center">
+  <a href="https://qiweili00.github.io/CrossWAM-Page/"><img src="https://img.shields.io/badge/Project-Page-blue" alt="Project Page"></a>
+  <a href="TODO"><img src="https://img.shields.io/badge/arXiv-TODO-b31b1b.svg" alt="arXiv"></a>
+  <a href="TODO"><img src="https://img.shields.io/badge/🤗-Checkpoints-yellow" alt="Checkpoints"></a>
+  <a href="TODO"><img src="https://img.shields.io/badge/🤗-Dataset-orange" alt="Dataset"></a>
+</p>
 
 ![CrossWAM vs. VLA and WAM policies](assets/motivation.png)
 

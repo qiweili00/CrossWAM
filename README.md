@@ -2,6 +2,11 @@
 
 [Paper](TODO) | [Project page](TODO) | [Checkpoints](TODO) | [Dataset](TODO)
 
+![CrossWAM vs. VLA and WAM policies](assets/motivation.png)
+
+*Left: VLA and WAM policies execute a predicted action chunk open loop. Right: CrossWAM also predicts
+the video of the chunk, and the refiner uses it to correct the actions while the chunk is executed.*
+
 CrossWAM trains a policy on a single source robot and camera and deploys it zero-shot on unseen
 robots and camera poses. It has two models:
 

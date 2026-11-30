@@ -7,11 +7,10 @@
   Nan Sun<sup>2,3</sup>&emsp;
   Peiyan Li<sup>4</sup>
   <br>
-  <b>Xinghang Li</b><sup>2</sup>&emsp;
-  <b>Tao Kong</b><sup>2</sup>&emsp;
-  <b>Hangjun Ye</b><sup>2</sup>&emsp;
-  <b>Yadong Mu</b><sup>1*</sup>&emsp;
-  <b>Jiahuan Zhou</b><sup>1*</sup>
+  Xinghang Li<sup>2</sup>&emsp;
+  Tao Kong<sup>2</sup>&emsp;
+  Yadong Mu<sup>1*</sup>&emsp;
+  Jiahuan Zhou<sup>1*</sup>
   <br><br>
   <sup>1</sup>Wangxuan Institute of Computer Technology, Peking University
   <br>

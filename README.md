@@ -1,6 +1,26 @@
 # CrossWAM: Imagine, Execute, Refine for Zero-Shot Cross-Embodiment Manipulation
 
 <p align="center">
+  Qiwei Li<sup>1,2</sup>&emsp;
+  Jun Guo<sup>2,3</sup>&emsp;
+  Xicheng Gong<sup>1</sup>&emsp;
+  Nan Sun<sup>2,3</sup>&emsp;
+  Peiyan Li<sup>4</sup>
+  <br>
+  <b>Xinghang Li</b><sup>2</sup>&emsp;
+  <b>Tao Kong</b><sup>2</sup>&emsp;
+  <b>Hangjun Ye</b><sup>2</sup>&emsp;
+  <b>Yadong Mu</b><sup>1*</sup>&emsp;
+  <b>Jiahuan Zhou</b><sup>1*</sup>
+  <br><br>
+  <sup>1</sup>Wangxuan Institute of Computer Technology, Peking University
+  <br>
+  <sup>2</sup>Xiaomi Robotics&emsp;<sup>3</sup>Tsinghua University&emsp;<sup>4</sup>CASIA
+  <br>
+  <sup>*</sup>Corresponding authors
+</p>
+
+<p align="center">
   <a href="https://qiweili00.github.io/CrossWAM-Page/"><img src="https://img.shields.io/badge/Project-Page-blue" alt="Project Page"></a>
   <a href="TODO"><img src="https://img.shields.io/badge/arXiv-TODO-b31b1b.svg" alt="arXiv"></a>
   <a href="TODO"><img src="https://img.shields.io/badge/🤗-Checkpoints-yellow" alt="Checkpoints"></a>

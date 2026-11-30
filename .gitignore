@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.deepspeed*
+
+# local data, weights and outputs
+/checkpoints
+/data
+/runs/
+/evaluate_results/
+/cache/
+wandb/
+*.pt
+*.mp4
+.ruff_cache/

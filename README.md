@@ -20,6 +20,9 @@
   <sup>*</sup>Corresponding authors
 </p>
 
+----
+
+
 <p align="center">
   <a href="https://qiweili00.github.io/CrossWAM-Page/"><img src="https://img.shields.io/badge/Project-Page-blue" alt="Project Page"></a>
   <a href="TODO"><img src="https://img.shields.io/badge/arXiv-TODO-b31b1b.svg" alt="arXiv"></a>
@@ -29,8 +32,6 @@
 
 ![CrossWAM vs. VLA and WAM policies](assets/motivation.png)
 
-*Left: VLA and WAM policies execute a predicted action chunk open loop. Right: CrossWAM also predicts
-the video of the chunk, and the refiner uses it to correct the actions while the chunk is executed.*
 
 CrossWAM trains a policy on a single source robot and camera and deploys it zero-shot on unseen
 robots and camera poses. It has two models:
@@ -39,13 +40,10 @@ robots and camera poses. It has two models:
   mixture-of-transformers attention. It imagines the future of the head camera and predicts an action
   chunk. The imagined future is *embodiment-agnostic*: during training the robot is inpainted out of the
   target video and only end-effector keypoints are drawn, so the model does not learn the source robot's
-  appearance. Asynchronous denoising lets the video run ahead of the actions to cut latency.
+  appearance.
 - **Refiner.** A two-frame latent inverse-dynamics model that compares the observation (with the
   end-effector keypoints drawn) to the imagined future frame and predicts a correction of the
-  end-effector motion. Its strength scales with how far the test camera is from the training camera.
-
-This repository contains training for both models on RoboTwin 2.0 and the RoboTwin evaluation across
-embodiments (Aloha-AgileX, ARX, Franka) and head-camera heights.
+  end-effector motion. 
 
 ## Installation
 

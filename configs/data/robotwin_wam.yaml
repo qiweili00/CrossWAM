@@ -25,7 +25,7 @@ train:
   is_training_set: true
   pretrained_norm_stats: configs/stats/wam.json  # null: compute the statistics at startup
   processor:
-    _target_: crosswam.datasets.lerobot.processors.fastwam_processor.FastWAMProcessor
+    _target_: crosswam.datasets.lerobot.processors.processor.CrossWAMProcessor
     shape_meta: ${data.train.shape_meta}
     num_obs_steps: ${data.train.num_frames}
     num_output_cameras: 3

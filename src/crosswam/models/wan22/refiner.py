@@ -42,7 +42,7 @@ def _swap_video_key(path: str, video_key: str) -> str:
     return return_path
 
 
-class FastWAMLIDM(nn.Module):
+class Refiner(nn.Module):
     """Two-frame refiner (latent IDM) built from the world-action model's experts.
 
     - the VAE encodes frame t and frame t+k independently; the latents are concatenated along

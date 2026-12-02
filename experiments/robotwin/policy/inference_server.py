@@ -43,7 +43,7 @@ from crosswam.datasets.lerobot.utils.normalizer import load_dataset_stats_from_j
 
 app = Flask(__name__)
 
-_model = None       # FastWAM model on GPU
+_model = None       # WorldActionModel on GPU
 _processor = None   # For state normalize / action denormalize
 _device = "cuda"
 _model_dtype = torch.bfloat16

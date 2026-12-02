@@ -1,6 +1,6 @@
 # World-action model: Wan2.2-TI2V-5B video expert + ActionDiT action expert joined by
-# mixture-of-transformers attention (crosswam.models.wan22.fastwam.FastWAM).
-_target_: crosswam.runtime.create_fastwam
+# mixture-of-transformers attention (crosswam.models.wan22.wam.WorldActionModel).
+_target_: crosswam.runtime.create_wam
 model_id: Wan-AI/Wan2.2-TI2V-5B
 tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
 tokenizer_max_len: 128

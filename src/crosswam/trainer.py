@@ -23,7 +23,7 @@ logger = get_logger(__name__)
 
 
 class Wan22Trainer:
-    """Accelerate/DeepSpeed training loop for FastWAM / FastWAMLIDM.
+    """Accelerate/DeepSpeed training loop for WorldActionModel / Refiner.
 
     Trains the DiT (and the proprio encoder if present), saves weight + full-state checkpoints
     every `save_every` steps, optionally runs a single-sample evaluation every `eval_every` steps
@@ -456,7 +456,7 @@ class Wan22Trainer:
             if isinstance(inpaint_video, torch.Tensor) and inpaint_video.ndim == 4:
                 inpaint_video = inpaint_video.unsqueeze(0)
             data_dict['inpaint_video'] = inpaint_video
-        # Pass through video_path and video_timestamps for models that need them (e.g. FastWAMLIDM)
+        # Pass through video_path and video_timestamps for models that need them (e.g. Refiner)
         video_path = sample.get("video_path", None)
         if video_path is not None:
             data_dict["video_path"] = [video_path] if isinstance(video_path, str) else video_path

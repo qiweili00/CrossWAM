@@ -28,7 +28,7 @@ logger = get_logger(__name__)
 FAST_FRAME_INDICES = [1]
 
 
-class FastWAM(torch.nn.Module):
+class WorldActionModel(torch.nn.Module):
     """MoT world-action model with a video expert and an action expert (see module docstring)."""
 
     def __init__(
@@ -129,9 +129,9 @@ class FastWAM(torch.nn.Module):
         asynchronous_denoise_fastrate: float = 2.0,
     ):
         if video_dit_config is None:
-            raise ValueError("`video_dit_config` is required for FastWAM.from_wan22_pretrained().")
+            raise ValueError("`video_dit_config` is required for WorldActionModel.from_wan22_pretrained().")
         if "text_dim" not in video_dit_config:
-            raise ValueError("`video_dit_config['text_dim']` is required for FastWAM.")
+            raise ValueError("`video_dit_config['text_dim']` is required for WorldActionModel.")
 
         components = load_wan22_ti2v_5b_components(
             device=device,
@@ -308,7 +308,7 @@ class FastWAM(torch.nn.Module):
         video = sample["video"]
         if "context" not in sample or "context_mask" not in sample:
             raise ValueError(
-                "FastWAM training requires `sample['context']` and `sample['context_mask']`."
+                "WorldActionModel training requires `sample['context']` and `sample['context_mask']`."
             )
         context = sample["context"]
         context_mask = sample["context_mask"]
@@ -330,7 +330,7 @@ class FastWAM(torch.nn.Module):
             raise ValueError(f"Video T must be > 1 for action-conditioned training, got T={num_frames}")
 
         if "action" not in sample:
-            raise ValueError("`sample['action']` is required for FastWAM training.")
+            raise ValueError("`sample['action']` is required for WorldActionModel training.")
 
         action = sample["action"]
         if action.ndim != 3:

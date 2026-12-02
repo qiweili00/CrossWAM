@@ -1,7 +1,7 @@
 # Two-frame refiner (latent inverse dynamics): encodes (frame t, frame t+k) with the Wan2.2 video
 # DiT and predicts the action chunk between them with the ActionDiT
-# (crosswam.models.wan22.fastwam_lidm.FastWAMLIDM).
-_target_: crosswam.runtime.create_fastwam_lidm
+# (crosswam.models.wan22.refiner.Refiner).
+_target_: crosswam.runtime.create_refiner
 model_id: Wan-AI/Wan2.2-TI2V-5B
 tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
 tokenizer_max_len: 128

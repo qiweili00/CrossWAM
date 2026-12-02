@@ -35,7 +35,7 @@ def _mixed_precision_to_model_dtype(mixed_precision: str) -> torch.dtype:
     return torch.bfloat16
 
 
-def create_fastwam(
+def create_wam(
     model_id: str,
     tokenizer_model_id: str,
     video_dit_config,
@@ -54,8 +54,8 @@ def create_fastwam(
     device: str = "cuda",
     asynchronous_denoise_fastrate: float = 2.0,
 ):
-    """Create the CrossWAM world-action model (`FastWAM`) from a hydra model config (configs/model/wam.yaml)."""
-    from .models.wan22.fastwam import FastWAM
+    """Create the CrossWAM world-action model (`WorldActionModel`) from a hydra model config (configs/model/wam.yaml)."""
+    from .models.wan22.wam import WorldActionModel
 
     if isinstance(video_dit_config, DictConfig):
         video_dit_config = OmegaConf.to_container(video_dit_config, resolve=True)
@@ -79,7 +79,7 @@ def create_fastwam(
     if isinstance(action_scheduler, DictConfig):
         action_scheduler = OmegaConf.to_container(action_scheduler, resolve=True)
     if action_scheduler is None:
-        raise ValueError("`action_scheduler` is required for FastWAM.")
+        raise ValueError("`action_scheduler` is required for WorldActionModel.")
     if not isinstance(action_scheduler, dict):
         raise ValueError(f"`action_scheduler` must be dict-like, got {type(action_scheduler)}")
     required_action_scheduler_keys = {"train_shift", "infer_shift", "num_train_timesteps"}
@@ -97,7 +97,7 @@ def create_fastwam(
     if not isinstance(loss, dict):
         raise ValueError(f"`loss` must be dict-like, got {type(loss)}")
 
-    return FastWAM.from_wan22_pretrained(
+    return WorldActionModel.from_wan22_pretrained(
         device=device,
         torch_dtype=model_dtype,
         model_id=model_id,
@@ -123,7 +123,7 @@ def create_fastwam(
     )
 
 
-def create_fastwam_lidm(
+def create_refiner(
     model_id: str,
     tokenizer_model_id: str,
     video_dit_config,
@@ -143,8 +143,8 @@ def create_fastwam_lidm(
     video_key_tk: str = "observation.inpaint_keypoint.cam_high",
     frame_gap: int = 4,
 ):
-    """Create the CrossWAM two-frame refiner (`FastWAMLIDM`) from configs/model/refiner.yaml."""
-    from .models.wan22.fastwam_lidm import FastWAMLIDM
+    """Create the CrossWAM two-frame refiner (`Refiner`) from configs/model/refiner.yaml."""
+    from .models.wan22.refiner import Refiner
 
     if isinstance(video_dit_config, DictConfig):
         video_dit_config = OmegaConf.to_container(video_dit_config, resolve=True)
@@ -159,7 +159,7 @@ def create_fastwam_lidm(
     if isinstance(action_scheduler, DictConfig):
         action_scheduler = OmegaConf.to_container(action_scheduler, resolve=True)
     if action_scheduler is None:
-        raise ValueError("`action_scheduler` is required for FastWAM-LIDM.")
+        raise ValueError("`action_scheduler` is required for the refiner.")
     required_keys = {"train_shift", "infer_shift", "num_train_timesteps"}
     missing = required_keys - set(action_scheduler.keys())
     if missing:
@@ -170,7 +170,7 @@ def create_fastwam_lidm(
     if loss is None:
         loss = {}
 
-    return FastWAMLIDM.from_wan22_pretrained(
+    return Refiner.from_wan22_pretrained(
         device=device,
         torch_dtype=model_dtype,
         model_id=model_id,

@@ -9,7 +9,7 @@ from crosswam.utils.logging_config import get_logger
 logger = get_logger(__name__)
 
 
-class FastWAMProcessor:
+class CrossWAMProcessor:
     """Turns a raw `BaseLerobotDataset` sample into model inputs.
 
     Images: per-camera transforms (`train_transforms` / `val_transforms`), stacked to

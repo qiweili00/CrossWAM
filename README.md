@@ -25,8 +25,8 @@
 <p align="center">
   <a href="https://qiweili00.github.io/CrossWAM-Page/"><img src="https://img.shields.io/badge/Project-Page-blue" alt="Project Page"></a>
   <a href="TODO"><img src="https://img.shields.io/badge/arXiv-TODO-b31b1b.svg" alt="arXiv"></a>
-  <a href="TODO"><img src="https://img.shields.io/badge/🤗-Checkpoints-yellow" alt="Checkpoints"></a>
-  <a href="TODO"><img src="https://img.shields.io/badge/🤗-Dataset-orange" alt="Dataset"></a>
+  <a href="https://huggingface.co/QiweiLi/CrossWAM"><img src="https://img.shields.io/badge/🤗-Checkpoints-yellow" alt="Checkpoints"></a>
+  <a href="https://huggingface.co/datasets/QiweiLi/CrossWAM-RoboTwin2.0"><img src="https://img.shields.io/badge/🤗-Dataset-orange" alt="Dataset"></a>
 </p>
 
 ![CrossWAM vs. VLA and WAM policies](assets/motivation.png)
@@ -60,13 +60,17 @@ use (ModelScope by default; set `DIFFSYNTH_DOWNLOAD_SOURCE=huggingface` to use H
 
 ## Checkpoints
 
-Put the released weights under `./checkpoints/crosswam/`:
+The released weights go under `./checkpoints/crosswam/`:
 
-| File | Model |
-|---|---|
-| `wam.pt` | world-action model (paper checkpoint, step 23622) |
-| `refiner.pt` | refiner (step 22500) |
-| `wam_pretrain.pt` | WAM initialization for training (pretrained on cross-embodiment robot data) |
+| File | Model | Step | Download |
+|---|---|---|---|
+| `wam.pt` | world-action model (paper checkpoint) | 23622 | [🤗 wam.pt](https://huggingface.co/QiweiLi/CrossWAM/blob/main/wam.pt) |
+| `refiner.pt` | refiner (paper checkpoint) | 22500 | [🤗 refiner.pt](https://huggingface.co/QiweiLi/CrossWAM/blob/main/refiner.pt) |
+| `wam_pretrain.pt` | WAM initialization for training, pretrained on AgiBot World Beta and InternData-A1 | 40000 | [🤗 wam_pretrain.pt](https://huggingface.co/QiweiLi/CrossWAM/blob/main/wam_pretrain.pt) |
+
+```bash
+hf download QiweiLi/CrossWAM --include "*.pt" --local-dir checkpoints/crosswam
+```
 
 For training from scratch you also need the ActionDiT backbone initialized from Wan2.2:
 
@@ -77,7 +81,7 @@ python scripts/preprocess_action_dit_backbone.py   # writes ./checkpoints/Action
 ## Data
 
 Both models train on RoboTwin 2.0 Aloha-AgileX demonstrations (50 tasks, clean and randomized scenes,
-27,500 episodes) in LeRobot v2.1 format. Download the dataset to `./data/robotwin2.0_crosswam` (or pass
+27,500 episodes) in LeRobot v2.1 format. Download the [dataset](https://huggingface.co/datasets/QiweiLi/CrossWAM-RoboTwin2.0) to `./data/robotwin2.0_crosswam` (or pass
 `paths.dataset=<dir>`). Besides the three camera streams it contains two head-camera videos per episode:
 
 | Video key | Content | Used by |
@@ -104,8 +108,7 @@ RESOURCE_GPU=8 bash scripts/train.sh crosswam_refiner
 
 Multi-node: set `WORLD_SIZE`, `RANK`, `MASTER_ADDR`, `MASTER_PORT` on every node. Hydra overrides go
 after the task name, e.g. `batch_size=2 paths.dataset=/data/robotwin2.0_crosswam wandb.enabled=true`.
-Outputs go to `runs/<task>/<timestamp>/` (weights in `checkpoints/weights/step_XXXXXX.pt`). To compare a run's
-loss with the paper run: `python reproduce/compare_curves.py reproduce/reference_curves/wam.csv <train.log>`.
+Outputs go to `runs/<task>/<timestamp>/` (weights in `checkpoints/weights/step_XXXXXX.pt`).
 
 ## RoboTwin evaluation
 
@@ -138,10 +141,6 @@ lowers or pulls back the camera. The task configs pick the embodiment per robot 
 
 The head-camera height is not part of the task config; the client sets it for each run.
 
-`_install.sh` installs the latest cuRobo; the paper evaluation used cuRobo commit `d64c4b0`
-(`cd envs/curobo && git checkout d64c4b005459db10c5dd867d8b30a87d5bda9bdb && pip install -e . --no-build-isolation`).
-Rendering needs a GPU with Vulkan support (SAPIEN).
-
 ### 2. Start the inference servers
 
 One eval config describes the servers and the evaluation runs. `experiments/robotwin/configs/` has one
@@ -150,9 +149,9 @@ config per embodiment and scene, with the refiner (`<robot>_<scene>.yaml`) and w
 
 | Run | Head camera |
 |---|---|
-| `z1.35` | default height, z = 1.35 m |
-| `z1.20_from1.35` | lowered: the height steps from 1.35 m down to 1.20 m over the episodes |
-| `z1.50_from1.35` | raised: the height steps from 1.35 m up to 1.50 m over the episodes |
+| `default` | training height, z = 1.35 m |
+| `raised` | the height steps from 1.35 m up to 1.50 m over the episodes |
+| `lowered` | the height steps from 1.35 m down to 1.20 m over the episodes |
 
 The client flag defaults (`experiments/robotwin/eval_policy_client.py`) hold the remaining evaluation
 settings: how the head camera is re-aimed and pulled back at other heights, and the refiner's correction
@@ -175,39 +174,18 @@ python experiments/robotwin/run_client.py experiments/robotwin/configs/aloha_cle
 ```
 
 Results go to the config's `output_root` (`evaluate_results/<config name>/<run>/<task>/`), with a video per
-episode. To use fewer episodes or other checkpoint paths, regenerate the configs, e.g.
-`python reproduce/make_eval_configs.py --episodes_default 50 --episodes_shifted 50`.
+episode. For other settings (fewer episodes, other checkpoints, GPUs or tasks), copy a config and edit
+the copy.
 
 ### 4. Summarize
 
 ```bash
-python reproduce/eval_progress.py experiments/robotwin/configs/*.yaml           # episodes left
-python reproduce/summarize.py refiner=evaluate_results/aloha_clean \
-    wam_only=evaluate_results/aloha_clean_wam_only                               # success rate per run
-python reproduce/paper_compare.py evaluate_results                              # default / raised / lowered vs. the paper
+python experiments/robotwin/summarize.py evaluate_results/aloha_clean   # per-task and overall success rate of each run
 ```
-
-As in the paper, success rates are averaged over tasks, and tasks that RoboTwin cannot run on an
-embodiment (4 for Franka, 2 for ARX in randomized scenes) count as failures.
 
 ## Results
 
-Success rate (%) on RoboTwin 2.0. "Retrained" is this code base retrained from the same initialization
-and evaluated with 50 episodes per task at the default height and 50 per task in each of the raised and
-lowered sweeps.
-
-Both rows were evaluated with each sweep split into five runs of 20 (paper) or 10 (retrained) episodes:
-1.35 → 1.32 m, 1.32 → 1.29 m, and so on. Each of these runs started from the same episode seed, so the
-same scenes repeat at every height. The single-run sweeps in the current configs put every episode at
-the same height as before, but each episode gets its own scene, so results agree statistically, not
-episode for episode.
-
-| | Aloha clean (D / R / L) | Aloha random | ARX clean | ARX random | Franka clean | Franka random |
-|---|---|---|---|---|---|---|
-| Paper | 92.0 / 81.4 / 68.3 | 91.5 / 81.1 / 72.0 | 73.4 / 62.2 / 53.7 | 71.2 / 60.7 / 56.7 | 32.5 / 26.9 / 28.1 | 33.0 / 26.4 / 28.5 |
-| Retrained | 91.5 / 82.7 / 68.8 | 91.4 / 80.8 / 72.1 | 75.7 / 64.3 / 54.8 | 71.5 / 63.1 / 55.9 | 35.2 / 25.6 / 27.4 | 32.6 / 26.0 / 26.4 |
-
-D / R / L: default, raised and lowered head camera.
+![Table 1 of the paper: randomized-scene cross-embodiment results on RoboTwin 2.0](assets/table1.png)
 
 ## Repository layout
 
@@ -215,8 +193,7 @@ D / R / L: default, raised and lowered head camera.
 configs/                hydra configs: train.yaml, inference.yaml, data/, model/, task/, stats/
 src/crosswam/           models (models/wan22), data loading (datasets/), trainer, runtime
 scripts/                training launcher (train.sh), text-embedding cache, ActionDiT backbone init
-experiments/robotwin/   inference servers (policy/), simulation client, eval configs, RoboTwin patch
-reproduce/              eval config generation, progress, summaries, paper comparison, reference loss curves
+experiments/robotwin/   inference servers (policy/), simulation client, eval configs, summary, RoboTwin patch
 ```
 
 ## Acknowledgements
@@ -227,11 +204,11 @@ CrossWAM builds on [Fast-WAM](https://yuantianyuan01.github.io/FastWAM/),
 ## Citation
 
 ```bibtex
-@inproceedings{crosswam2027,
-  title     = {CrossWAM: Imagine, Execute, Refine for Zero-Shot Cross-Embodiment Manipulation},
-  author    = {TODO},
-  booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2027}
+@article{li2026crosswam,
+  title   = {CrossWAM: Imagine, Execute, Refine for Zero-Shot Cross-Embodiment Manipulation},
+  author  = {Li, Qiwei and Guo, Jun and Gong, Xicheng and Sun, Nan and Li, Peiyan and Li, Xinghang and Kong, Tao and Mu, Yadong and Zhou, Jiahuan},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
 }
 ```
 

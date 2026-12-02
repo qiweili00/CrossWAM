@@ -22,7 +22,7 @@ DEFAULT_PROMPT = "A video recorded from a robot's point of view executing the fo
 
 
 class RobotVideoDataset(torch.utils.data.Dataset):
-    """RoboTwin LeRobot dataset -> FastWAM / FastWAMLIDM training samples.
+    """RoboTwin LeRobot dataset -> WorldActionModel / Refiner training samples.
 
     Each sample holds `num_frames` consecutive frames; actions are taken at every frame and
     video frames every `action_video_freq_ratio` frames. Camera layout (`video`, [C, T, H, W] in

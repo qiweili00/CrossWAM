@@ -84,19 +84,27 @@ DEFAULT_TASKS = [
 ]
 
 
-def runnable_tasks(tasks: list, task_config: str) -> list:
-    """Drop the tasks RoboTwin can't run for the embodiment of task_config.
+def skipped_tasks(task_config: str) -> set:
+    """Tasks that are not evaluated for the embodiment / scene of task_config.
 
-    Same rules as tasks_for() in reproduce/make_eval_configs.py.
+    RoboTwin only evaluates a seed after its scripted expert demo passes the task's success
+    check. For these task / embodiment pairs the expert's success check fails, so RoboTwin
+    cannot produce evaluation episodes and the tasks are skipped. summarize.py counts them as
+    0% success, so the success rate stays an average over all tasks of the config.
     """
     tc = str(task_config).lower()
-    if "arx" in tc and "random" in tc:
-        _drop = {"turn_switch", "put_bottles_dustbin"}
-        tasks = [t for t in tasks if t not in _drop]
-    if "franka" in tc:
-        _drop = {"handover_block", "put_bottles_dustbin", "pick_diverse_bottles", "pick_dual_bottles"}
-        tasks = [t for t in tasks if t not in _drop]
-    return tasks
+    skipped = set()
+    if "arx" in tc and "random" in tc:  # ARX, randomized scenes
+        skipped |= {"turn_switch", "put_bottles_dustbin"}
+    if "franka" in tc:  # Franka, clean and randomized scenes
+        skipped |= {"handover_block", "put_bottles_dustbin", "pick_diverse_bottles", "pick_dual_bottles"}
+    return skipped
+
+
+def runnable_tasks(tasks: list, task_config: str) -> list:
+    """`tasks` without the skipped ones (see skipped_tasks)."""
+    skipped = skipped_tasks(task_config)
+    return [t for t in tasks if t not in skipped]
 
 
 def gpu_ids_of(section: dict) -> list:
@@ -191,6 +199,10 @@ def main():
         # Merge defaults with run-specific params
         merged_params = {key: val for key, val in defaults.items() if key != "tasks"}
         merged_params.update(run_params)
+        skipped = [t for t in run_tasks if t in skipped_tasks(merged_params.get("task_config", ""))]
+        if skipped:
+            print(f"[client] {run_name}: skipping {skipped} (expert success check fails on this "
+                  "embodiment; counted as 0% in summarize.py)")
         run_tasks = runnable_tasks(run_tasks, merged_params.get("task_config", ""))
 
         # Copy config yaml to run output directory

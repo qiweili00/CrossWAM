@@ -1,20 +1,22 @@
 # CrossWAM: Imagine, Execute, Refine for Zero-Shot Cross-Embodiment Manipulation
 
 <p align="center">
-  Qiwei Li<sup>1,2</sup>&emsp;
-  Jun Guo<sup>2,3</sup>&emsp;
+  Qiwei Li<sup>1,2,3</sup>&emsp;
+  Jun Guo<sup>2,3,4</sup>&emsp;
   Xicheng Gong<sup>1</sup>&emsp;
-  Nan Sun<sup>2,3</sup>&emsp;
-  Peiyan Li<sup>4</sup>
+  Nan Sun<sup>2,3,4</sup>&emsp;
+  Peiyan Li<sup>5</sup>
   <br>
-  Xinghang Li<sup>2</sup>&emsp;
-  Tao Kong<sup>2</sup>&emsp;
+  Xinghang Li<sup>2,3</sup>&emsp;
+  Tao Kong<sup>2,3</sup>&emsp;
   Yadong Mu<sup>1*</sup>&emsp;
   Jiahuan Zhou<sup>1*</sup>
   <br><br>
-  <sup>1</sup>Wangxuan Institute of Computer Technology, Peking University
+  <sup>1</sup>Wangxuan Institute of Computer Technology, Peking University&emsp;<sup>2</sup>Xiaomi Robotics
   <br>
-  <sup>2</sup>Xiaomi Robotics&emsp;<sup>3</sup>Tsinghua University&emsp;<sup>4</sup>CASIA
+  <sup>3</sup>Beijing Key Laboratory of Intelligent Driving Foundation Models and Simulations
+  <br>
+  <sup>4</sup>Tsinghua University&emsp;<sup>5</sup>CASIA
   <br>
   <sup>*</sup>Corresponding authors
 </p>

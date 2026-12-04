@@ -24,7 +24,7 @@
 
 <p align="center">
   <a href="https://qiweili00.github.io/CrossWAM-Page/"><img src="https://img.shields.io/badge/Project-Page-blue" alt="Project Page"></a>
-  <a href="https://arxiv.org/abs/2612.05268"><img src="https://img.shields.io/badge/arXiv-TODO-b31b1b.svg" alt="arXiv"></a>
+  <a href="https://arxiv.org/abs/2612.05268"><img src="https://img.shields.io/badge/arXiv-2612.05268-b31b1b.svg" alt="arXiv"></a>
   <a href="https://huggingface.co/QiweiLi/CrossWAM"><img src="https://img.shields.io/badge/🤗-Checkpoints-yellow" alt="Checkpoints"></a>
   <a href="https://huggingface.co/datasets/QiweiLi/CrossWAM-RoboTwin2.0"><img src="https://img.shields.io/badge/🤗-Dataset-orange" alt="Dataset"></a>
 </p>
